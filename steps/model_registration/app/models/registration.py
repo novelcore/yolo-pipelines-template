@@ -63,10 +63,6 @@ class RegistrationResult(BaseModel):
 
     registered_model_name: str
     best_version: int = Field(description="MLflow model version number for best.pt")
-    last_version: Optional[int] = Field(
-        default=None,
-        description="MLflow model version number for last.pt; None when last.pt was skipped",
-    )
     registered_at: datetime
     promoted_to: Optional[str] = Field(
         default=None,

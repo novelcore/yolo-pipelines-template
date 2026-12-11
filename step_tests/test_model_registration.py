@@ -126,12 +126,10 @@ def run(entry, tmp_path, train=None, quant=None, settings=None, name="model-regi
     return ran.result
 
 
-def test_registers_best_from_the_logged_model_and_last_from_its_pinned_path(entry, mlf, lake, tmp_path):
+def test_a_run_registers_one_version_from_the_logged_model(entry, mlf, lake, tmp_path):
     out = run(entry, tmp_path)
-    assert [(n, u) for n, u in mlf.registered] == [
-        ("yolo.pose", "models:/m-1"),
-        ("yolo.pose", f"s3://outputs-yolo/{COMMIT}/checkpoints/exp/{RUN}/last.pt")]
-    assert out["values"]["best_version"] == 1 and out["values"]["last_version"] == 2
+    assert [(n, u) for n, u in mlf.registered] == [("yolo.pose", "models:/m-1")]
+    assert out["values"]["best_version"] == 1 and "last_version" not in out["values"]
 
 
 def test_the_logged_model_names_where_the_results_are_and_carries_the_val_metrics(entry, mlf, lake, tmp_path):
@@ -228,8 +226,3 @@ def test_the_export_tags_are_references_that_pretrained_weights_reads_back(entry
         assert training._WEIGHTS_REF_RE.match(value).groups() == validation._WEIGHTS_RE.match(value).groups()
     assert training._WEIGHTS_REF_RE.match(tags["export_onnx_fp16"]).groups() == \
         ("outputs-yolo", COMMIT, f"checkpoints/exp/{RUN}/best.onnx")
-
-
-def test_the_source_of_the_registered_model_is_still_the_address_the_registry_needs(entry, mlf, lake, tmp_path):
-    run(entry, tmp_path)
-    assert [u for _, u in mlf.registered][1].startswith("s3://outputs-yolo/")

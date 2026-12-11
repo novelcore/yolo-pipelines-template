@@ -22,10 +22,9 @@ class Manager:
         )
         result = self._service.run(params=params)
         self._logger.info(
-            "Registration complete | model=%s best_version=%s last_version=%s promoted_to=%s",
+            "Registration complete | model=%s best_version=%s promoted_to=%s",
             result.registered_model_name,
             result.best_version,
-            result.last_version,
             result.promoted_to,
         )
         return result
