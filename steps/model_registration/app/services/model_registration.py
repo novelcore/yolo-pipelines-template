@@ -51,9 +51,8 @@ class ModelRegistrationService:
            from it (the version links to the run and the logged model).
         3. Set lineage tags on the best.pt version.
         3b. Tag the training run's outputs commit in lakeFS and record the tag on the version.
-        4. Optionally register last.pt and tag it.
-        5. Optionally assign a registry alias (champion/challenger) to the best.pt version.
-        6. Return a RegistrationResult.
+        4. Optionally assign a registry alias (champion/challenger) to the best.pt version.
+        5. Return a RegistrationResult.
         """
         client = MlflowClient()
 
@@ -84,24 +83,6 @@ class ModelRegistrationService:
             params=params,
         )
 
-        last_version: Optional[int] = None
-        if params.checkpoint == "best.pt":  # no last.pt of its own when best.pt stands in for it
-            last_uri = self._uri(params, "last.pt")
-            self._logger.info("Registering last.pt from %s", last_uri)
-            last_version = self._register_checkpoint(
-                client=client,
-                model_uri=last_uri,
-                registered_model_name=params.registered_model_name,
-            )
-            self._logger.info("Registered last.pt as version %s", last_version)
-            self._set_lineage_tags(
-                client=client,
-                registered_model_name=params.registered_model_name,
-                version=last_version,
-                params=params,
-                checkpoint_type="last",
-            )
-
         promoted_to: Optional[str] = None
         if params.promote_to:
             self._with_retry(
@@ -119,7 +100,6 @@ class ModelRegistrationService:
         return RegistrationResult(
             registered_model_name=params.registered_model_name,
             best_version=best_version,
-            last_version=last_version,
             registered_at=datetime.now(timezone.utc),
             promoted_to=promoted_to,
         )
