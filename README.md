@@ -2,7 +2,10 @@
 
 This pipeline trains a YOLO pose model (boxes plus keypoints) on your labelled images. You fill in a form and it trains the
 model, logs the numbers to MLflow, keeps the weights, can make a smaller INT8 model, and registers the best one.
-It is licensed AGPL-3.0 and co-owned with Infinite Orbits.
+It is licensed under Apache-2.0, see [LICENSE](LICENSE).
+
+Third-party note: some pipeline steps depend on Ultralytics, which is licensed separately under AGPL-3.0. You must
+obtain a suitable Ultralytics licence for your own use.
 
 ```mermaid
 graph LR
